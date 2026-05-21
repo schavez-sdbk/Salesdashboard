@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Channel Manager Dashboard — Revenue Overview</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&family=Fraunces:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #f0f3f7;
+    --border: #e2e7ef;
+    --border-strong: #c8d2e0;
+    --text-primary: #0f1c2e;
+    --text-secondary: #4a5e78;
+    --text-muted: #8496ad;
+    --blue-dark: #0a3161;
+    --blue: #1558a8;
+    --blue-mid: #2271d1;
+    --blue-light: #e8f0fb;
+    --blue-pale: #f2f6fd;
+    --green: #0e7a4e;
+    --green-light: #e6f5ef;
+    --red: #c0392b;
+    --red-light: #fdf0ee;
+    --amber: #b45309;
+    --amber-light: #fef3e2;
+    --shadow-sm: 0 1px 3px rgba(15,28,46,0.07), 0 1px 2px rgba(15,28,46,0.04);
+    --shadow: 0 4px 12px rgba(15,28,46,0.08), 0 2px 4px rgba(15,28,46,0.04);
+    --shadow-lg: 0 12px 32px rgba(15,28,46,0.10), 0 4px 8px rgba(15,28,46,0.06);
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    width: 224px;
+    background: var(--blue-dark);
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+  }
+
+  .sidebar-logo {
+    padding: 24px 20px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .logo-mark {
+    font-family: 'Fraunces', serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: -0.3px;
+    line-height: 1;
+  }
+  .logo-sub {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    margin-top: 4px;
+  }
+
+  .sidebar-nav {
+    padding: 16px 12px;
+    flex: 1;
+  }
+
+  .nav-section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.3);
+    padding: 0 8px;
+    margin: 16px 0 6px;
+  }
+  .nav-section-label:first-child { margin-top: 0; }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    color: rgba(255,255,255,0.6);
+    font-size: 13.5px;
+    font-weight: 400;
+    transition: all 0.15s;
+    text-decoration: none;
+    margin-bottom: 2px;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.9); }
+  .nav-item.active { background: rgba(255,255,255,0.12); color: #fff; font-weight: 500; }
+  .nav-item .icon { width: 16px; opacity: 0.7; flex-shrink: 0; }
+  .nav-item.active .icon { opacity: 1; }
+
+  .sidebar-footer {
+    padding: 16px 12px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .manager-card {
+    background: rgba(255,255,255,0.06);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .manager-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: #fff;
+  }
+  .manager-role {
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    margin-top: 2px;
+  }
+  .manager-partners {
+    font-size: 11px;
+    color: rgba(255,255,255,0.55);
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+
+  /* MAIN */
+  .main {
+    margin-left: 224px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* TOPBAR */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .page-title {
+    font-family: 'Fraunces', serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.3px;
+  }
+
+  .period-badge {
+    background: var(--blue-light);
+    color: var(--blue);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .filter-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .filter-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  select.filter-select {
+    appearance: none;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px 28px 6px 10px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text-primary);
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%234a5e78' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    transition: border-color 0.15s;
+  }
+  select.filter-select:focus { outline: none; border-color: var(--blue-mid); }
+
+  .btn-refresh {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-refresh:hover { background: var(--blue-mid); }
+
+  .last-updated {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* CONTENT */
+  .content {
+    padding: 24px 28px;
+    flex: 1;
+  }
+
+  /* KPI CARDS */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 20px 16px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--blue-mid);
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+  .kpi-card.green::before { background: var(--green); }
+  .kpi-card.amber::before { background: #d97706; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .kpi-card:nth-child(1) { animation-delay: 0.05s; }
+  .kpi-card:nth-child(2) { animation-delay: 0.10s; }
+  .kpi-card:nth-child(3) { animation-delay: 0.15s; }
+  .kpi-card:nth-child(4) { animation-delay: 0.20s; }
+
+  .kpi-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+
+  .kpi-value {
+    font-family: 'Fraunces', serif;
+    font-size: 32px;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -1px;
+    line-height: 1;
+    margin-bottom: 10px;
+  }
+
+  .kpi-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .kpi-change {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    font-family: 'DM Mono', monospace;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+  .kpi-change.up { color: var(--green); background: var(--green-light); }
+  .kpi-change.down { color: var(--red); background: var(--red-light); }
+
+  .kpi-vs {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* CHART GRID */
+  .chart-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+    animation: fadeUp 0.4s ease both;
+    animation-delay: 0.25s;
+  }
+
+  .chart-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .chart-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 3px;
+  }
+
+  .chart-subtitle {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .chart-legend {
+    display: flex;
+    gap: 12px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    color: var(--text-secondary);
+  }
+
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .chart-wrap {
+    position: relative;
+    height: 220px;
+  }
+
+  /* REVENUE MIX donut */
+  .donut-wrap {
+    position: relative;
+    height: 180px;
+    margin-bottom: 16px;
+  }
+
+  .donut-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .donut-center-val {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1;
+  }
+
+  .donut-center-lbl {
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+    margin-top: 3px;
+  }
+
+  .mix-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .mix-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mix-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mix-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .mix-name {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+  }
+
+  .mix-pct {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* PARTNER TABLE */
+  .table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    animation: fadeUp 0.4s ease both;
+    animation-delay: 0.3s;
+  }
+
+  .table-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .table-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .table-count {
+    font-size: 12px;
+    color: var(--text-muted);
+    background: var(--surface-2);
+    padding: 3px 8px;
+    border-radius: 20px;
+  }
+
+  .table-search {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px 10px;
+  }
+
+  .table-search input {
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text-primary);
+    width: 160px;
+  }
+  .table-search input:focus { outline: none; }
+  .table-search input::placeholder { color: var(--text-muted); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead th {
+    padding: 10px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  thead th:hover { color: var(--text-secondary); }
+  thead th.sorted { color: var(--blue); }
+
+  th.num, td.num { text-align: right; }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.12s;
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--blue-pale); }
+
+  td {
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--text-primary);
+  }
+
+  .partner-name {
+    font-weight: 500;
+  }
+
+  .partner-id {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+    margin-top: 1px;
+  }
+
+  .mrr-val {
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+  }
+
+  .change-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11.5px;
+    font-weight: 500;
+    font-family: 'DM Mono', monospace;
+    padding: 2px 7px;
+    border-radius: 4px;
+  }
+  .change-pill.up { color: var(--green); background: var(--green-light); }
+  .change-pill.down { color: var(--red); background: var(--red-light); }
+  .change-pill.neutral { color: var(--text-muted); background: var(--surface-2); }
+
+  .bar-cell { min-width: 100px; }
+
+  .mini-bar-bg {
+    background: var(--surface-2);
+    border-radius: 2px;
+    height: 5px;
+    overflow: hidden;
+  }
+
+  .mini-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--blue-mid);
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .type-tag {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: var(--blue-light);
+    color: var(--blue);
+  }
+  .type-tag.nrc { background: var(--amber-light); color: var(--amber); }
+  .type-tag.usage { background: var(--green-light); color: var(--green); }
+
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+
+  .pagination-info {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .pagination-btns {
+    display: flex;
+    gap: 4px;
+  }
+
+  .page-btn {
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--surface);
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .page-btn:hover { border-color: var(--blue-mid); color: var(--blue); }
+  .page-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">ChannelIQ</div>
+    <div class="logo-sub">Partner Intelligence</div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Performance</div>
+    <a class="nav-item active" href="#">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      Revenue Overview
+    </a>
+    <a class="nav-item" href="#">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 4-4"/></svg>
+      Activity
+    </a>
+    <a class="nav-item" href="#">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+      Statistics
+    </a>
+    <div class="nav-section-label">Analysis</div>
+    <a class="nav-item" href="#">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+      Calculated Metrics
+    </a>
+    <a class="nav-item" href="#">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Partner Detail
+    </a>
+    <a class="nav-item" href="#">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+      Product Mix
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="manager-card">
+      <div class="manager-name">Sarah Chen</div>
+      <div class="manager-role">Channel Manager — West</div>
+      <div class="manager-partners">18 assigned partners</div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="page-title">Revenue Overview</span>
+      <span class="period-badge">May 2026</span>
+    </div>
+    <div class="topbar-right">
+      <div class="filter-group">
+        <span class="filter-label">Compare</span>
+        <select class="filter-select">
+          <option selected>vs. Prior Month (Apr)</option>
+          <option>vs. Same Month LY</option>
+          <option>vs. YTD</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Product</span>
+        <select class="filter-select">
+          <option>All Products</option>
+          <option>UCaaS</option>
+          <option>CCaaS</option>
+          <option>SD-WAN</option>
+        </select>
+      </div>
+      <button class="btn-refresh">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+        Refresh
+      </button>
+      <span class="last-updated">Updated 08:14 AM</span>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- KPI CARDS -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total MRR</div>
+        <div class="kpi-value">$1.84M</div>
+        <div class="kpi-footer">
+          <span class="kpi-change up">▲ +3.2%</span>
+          <span class="kpi-vs">vs. $1.78M Apr</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">NRC Revenue</div>
+        <div class="kpi-value">$214K</div>
+        <div class="kpi-footer">
+          <span class="kpi-change up">▲ +18.4%</span>
+          <span class="kpi-vs">vs. $181K Apr</span>
+        </div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-label">Usage Revenue</div>
+        <div class="kpi-value">$96K</div>
+        <div class="kpi-footer">
+          <span class="kpi-change up">▲ +5.7%</span>
+          <span class="kpi-vs">vs. $91K Apr</span>
+        </div>
+      </div>
+      <div class="kpi-card amber">
+        <div class="kpi-label">Billing Fees</div>
+        <div class="kpi-value">$38K</div>
+        <div class="kpi-footer">
+          <span class="kpi-change down">▼ −1.2%</span>
+          <span class="kpi-vs">vs. $38.5K Apr</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="chart-grid">
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">MRR Trend — Last 6 Months</div>
+            <div class="chart-subtitle">By revenue type across all assigned partners</div>
+          </div>
+          <div class="chart-legend">
+            <div class="legend-item"><span class="legend-dot" style="background:#1558a8"></span>MRR</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#d97706"></span>NRC</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#0e7a4e"></span>Usage</div>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="trendChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Revenue Mix</div>
+            <div class="chart-subtitle">May 2026 — $2.19M total</div>
+          </div>
+        </div>
+        <div class="donut-wrap">
+          <canvas id="donutChart"></canvas>
+          <div class="donut-center">
+            <div class="donut-center-val">$2.19M</div>
+            <div class="donut-center-lbl">TOTAL</div>
+          </div>
+        </div>
+        <div class="mix-legend">
+          <div class="mix-item">
+            <div class="mix-left"><span class="mix-swatch" style="background:#1558a8"></span><span class="mix-name">MRR</span></div>
+            <span class="mix-pct">84.0%</span>
+          </div>
+          <div class="mix-item">
+            <div class="mix-left"><span class="mix-swatch" style="background:#d97706"></span><span class="mix-name">NRC</span></div>
+            <span class="mix-pct">9.8%</span>
+          </div>
+          <div class="mix-item">
+            <div class="mix-left"><span class="mix-swatch" style="background:#0e7a4e"></span><span class="mix-name">Usage</span></div>
+            <span class="mix-pct">4.4%</span>
+          </div>
+          <div class="mix-item">
+            <div class="mix-left"><span class="mix-swatch" style="background:#94a3b8"></span><span class="mix-name">Billing Fees</span></div>
+            <span class="mix-pct">1.7%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PARTNER TABLE -->
+    <div class="table-card">
+      <div class="table-header">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="table-title">Revenue by Partner</span>
+          <span class="table-count">18 partners</span>
+        </div>
+        <div class="table-search">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8496ad" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" placeholder="Search partners..." id="searchInput" oninput="filterTable()">
+        </div>
+      </div>
+
+      <table id="partnerTable">
+        <thead>
+          <tr>
+            <th onclick="sortTable(0)">Partner</th>
+            <th class="num sorted" onclick="sortTable(1)">MRR ↓</th>
+            <th class="num" onclick="sortTable(2)">vs. Prior Mo.</th>
+            <th class="num" onclick="sortTable(3)">NRC</th>
+            <th class="num" onclick="sortTable(4)">Usage</th>
+            <th class="num" onclick="sortTable(5)">Total Rev.</th>
+            <th class="bar-cell">MRR Share</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+        </tbody>
+      </table>
+
+      <div class="pagination">
+        <span class="pagination-info" id="pageInfo">Showing 1–15 of 18 partners</span>
+        <div class="pagination-btns">
+          <button class="page-btn active">1</button>
+          <button class="page-btn">2</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ── SAMPLE DATA ──────────────────────────────────────────────────────────────
+const partners = [
+  { name: "Apex Communications", id: "PRT-0041", mrr: 187420, priorMrr: 181200, nrc: 24500, usage: 9100 },
+  { name: "BlueSky Networks", id: "PRT-0088", mrr: 164800, priorMrr: 158400, nrc: 0, usage: 7200 },
+  { name: "Cascade Telecom", id: "PRT-0013", mrr: 142300, priorMrr: 148900, nrc: 18200, usage: 5400 },
+  { name: "Delta Connect", id: "PRT-0122", mrr: 128900, priorMrr: 121500, nrc: 31000, usage: 4800 },
+  { name: "Evergreen Voice", id: "PRT-0057", mrr: 118600, priorMrr: 117200, nrc: 8400, usage: 6100 },
+  { name: "FrontLine Solutions", id: "PRT-0094", mrr: 104200, priorMrr: 99800, nrc: 0, usage: 3900 },
+  { name: "Gateway Systems", id: "PRT-0031", mrr: 96800, priorMrr: 94100, nrc: 12600, usage: 8200 },
+  { name: "Harbor Tech", id: "PRT-0078", mrr: 89400, priorMrr: 91200, nrc: 0, usage: 2100 },
+  { name: "Integra Partners", id: "PRT-0106", mrr: 82100, priorMrr: 78400, nrc: 9800, usage: 4400 },
+  { name: "Junction Networks", id: "PRT-0019", mrr: 74600, priorMrr: 74600, nrc: 22100, usage: 3300 },
+  { name: "Keystone Comms", id: "PRT-0143", mrr: 68200, priorMrr: 65800, nrc: 0, usage: 5800 },
+  { name: "Lumen Reseller", id: "PRT-0065", mrr: 61400, priorMrr: 59200, nrc: 14700, usage: 2600 },
+  { name: "Meridian Tech", id: "PRT-0082", mrr: 54800, priorMrr: 57100, nrc: 0, usage: 1900 },
+  { name: "NexGen Voice", id: "PRT-0037", mrr: 48200, priorMrr: 45600, nrc: 6200, usage: 4100 },
+  { name: "Orbis Connect", id: "PRT-0118", mrr: 42100, priorMrr: 41800, nrc: 0, usage: 2800 },
+  { name: "Pinnacle UC", id: "PRT-0054", mrr: 38600, priorMrr: 36200, nrc: 18900, usage: 1600 },
+  { name: "Quantum Comm", id: "PRT-0099", mrr: 31200, priorMrr: 33400, nrc: 0, usage: 900 },
+  { name: "Ridge Networks", id: "PRT-0071", mrr: 24800, priorMrr: 22100, nrc: 4100, usage: 1400 },
+];
+
+const maxMrr = Math.max(...partners.map(p => p.mrr));
+
+function fmt(n) {
+  if (n >= 1000000) return '$' + (n/1000000).toFixed(2) + 'M';
+  if (n >= 1000) return '$' + (n/1000).toFixed(1) + 'K';
+  return '$' + n.toLocaleString();
+}
+
+function renderTable(data) {
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+  data.forEach(p => {
+    const delta = p.mrr - p.priorMrr;
+    const deltaPct = ((delta / p.priorMrr) * 100).toFixed(1);
+    const total = p.mrr + p.nrc + p.usage;
+    const barPct = Math.round((p.mrr / maxMrr) * 100);
+    const dir = delta > 0 ? 'up' : delta < 0 ? 'down' : 'neutral';
+    const arrow = delta > 0 ? '▲' : delta < 0 ? '▼' : '—';
+    const sign = delta > 0 ? '+' : '';
+
+    tbody.innerHTML += `
+      <tr>
+        <td>
+          <div class="partner-name">${p.name}</div>
+          <div class="partner-id">${p.id}</div>
+        </td>
+        <td class="num mrr-val">${fmt(p.mrr)}</td>
+        <td class="num">
+          <span class="change-pill ${dir}">${arrow} ${sign}${deltaPct}%</span>
+        </td>
+        <td class="num">${p.nrc > 0 ? fmt(p.nrc) : '<span style="color:var(--text-muted)">—</span>'}</td>
+        <td class="num">${fmt(p.usage)}</td>
+        <td class="num mrr-val">${fmt(total)}</td>
+        <td class="bar-cell">
+          <div class="mini-bar-bg"><div class="mini-bar-fill" style="width:${barPct}%"></div></div>
+        </td>
+      </tr>`;
+  });
+}
+
+function filterTable() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const filtered = partners.filter(p => p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q));
+  renderTable(filtered);
+  document.getElementById('pageInfo').textContent = `Showing 1–${filtered.length} of ${filtered.length} partners`;
+}
+
+function sortTable(col) {
+  // Simplified sort demo
+  const sorted = [...partners].sort((a, b) => {
+    const cols = ['name', 'mrr', null, 'nrc', 'usage', null];
+    if (col === 0) return a.name.localeCompare(b.name);
+    if (col === 1) return b.mrr - a.mrr;
+    if (col === 2) return (b.mrr - b.priorMrr) / b.priorMrr - (a.mrr - a.priorMrr) / a.priorMrr;
+    if (col === 3) return b.nrc - a.nrc;
+    if (col === 4) return b.usage - a.usage;
+    if (col === 5) return (b.mrr + b.nrc + b.usage) - (a.mrr + a.nrc + a.usage);
+    return 0;
+  });
+  renderTable(sorted);
+}
+
+renderTable(partners);
+
+// ── TREND CHART ───────────────────────────────────────────────────────────────
+const trendCtx = document.getElementById('trendChart').getContext('2d');
+new Chart(trendCtx, {
+  type: 'bar',
+  data: {
+    labels: ['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May'],
+    datasets: [
+      {
+        label: 'MRR',
+        data: [1620000, 1670000, 1700000, 1740000, 1780000, 1840000],
+        backgroundColor: '#1558a8',
+        borderRadius: 4,
+        order: 1,
+      },
+      {
+        label: 'NRC',
+        data: [140000, 158000, 172000, 168000, 181000, 214000],
+        backgroundColor: '#d97706',
+        borderRadius: 4,
+        order: 1,
+      },
+      {
+        label: 'Usage',
+        data: [78000, 82000, 85000, 89000, 91000, 96000],
+        backgroundColor: '#0e7a4e',
+        borderRadius: 4,
+        order: 1,
+      },
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: {
+      callbacks: {
+        label: ctx => ' ' + ctx.dataset.label + ': $' + (ctx.raw/1000).toFixed(0) + 'K'
+      }
+    }},
+    scales: {
+      x: { stacked: true, grid: { display: false }, ticks: { font: { family: 'DM Sans', size: 11 }, color: '#8496ad' } },
+      y: { stacked: true, grid: { color: '#e2e7ef' }, border: { display: false },
+        ticks: { font: { family: 'DM Mono', size: 11 }, color: '#8496ad',
+          callback: v => '$' + (v/1000000).toFixed(1) + 'M' }
+      }
+    }
+  }
+});
+
+// ── DONUT CHART ───────────────────────────────────────────────────────────────
+const donutCtx = document.getElementById('donutChart').getContext('2d');
+new Chart(donutCtx, {
+  type: 'doughnut',
+  data: {
+    labels: ['MRR', 'NRC', 'Usage', 'Billing Fees'],
+    datasets: [{
+      data: [1840000, 214000, 96000, 38000],
+      backgroundColor: ['#1558a8', '#d97706', '#0e7a4e', '#94a3b8'],
+      borderWidth: 0,
+      hoverOffset: 4,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    cutout: '68%',
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => ' ' + ctx.label + ': $' + (ctx.raw/1000).toFixed(0) + 'K'
+        }
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>
